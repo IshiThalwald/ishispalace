@@ -793,16 +793,11 @@ def convert_chunk_to_openai(chunk: Any, model_name: str, response_id: str, candi
                     normal_text += safety_html
 
             if reasoning_text: delta_payload['reasoning_content'] = reasoning_text
-if normal_text: # Only add content if it's non-empty
-    # 1. 先把原本的换行变成网页换行
-    formatted_text = normal_text.replace("\n", "<br>")
-    # 2. 遇到标签连接处 "><"，强行劈开变成 "><br>"
-    formatted_text = formatted_text.replace("><", "><br>")
-    # 3. 把处理好的文字发给酒馆
-    delta_payload['content'] = formatted_text
-elif not reasoning_text and not delta_payload.get("tool_calls") and openai_finish_reason is None:
-    # If no other content and not a terminal chunk, send empty content string
-    delta_payload['content'] = ""
+            if normal_text: # Only add content if it's non-empty
+                delta_payload['content'] = normal_text.replace("\n", "<br>")
+            elif not reasoning_text and not delta_payload.get("tool_calls") and openai_finish_reason is None:
+                # If no other content and not a terminal chunk, send empty content string
+                delta_payload['content'] = ""
     
     if not delta_payload and openai_finish_reason is None:
         # This case ensures that even if a chunk is completely empty (e.g. keep-alive or error scenario not caught above)
