@@ -794,7 +794,7 @@ def convert_chunk_to_openai(chunk: Any, model_name: str, response_id: str, candi
 
             if reasoning_text: delta_payload['reasoning_content'] = reasoning_text
             if normal_text: # Only add content if it's non-empty
-                delta_payload['content'] = normal_text
+                delta_payload['content'] = normal_text.replace("\n", "<br>")
             elif not reasoning_text and not delta_payload.get("tool_calls") and openai_finish_reason is None:
                 # If no other content and not a terminal chunk, send empty content string
                 delta_payload['content'] = ""
